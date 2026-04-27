@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Artifacts</title>
+</head>
+<body>
+    <h1>Artifacts</h1>
+    <!-- Note from jwang: I don't really understand jinja like John does, I had to hack together this webpage just for testing. Oh well, not like it's exposed to the public! -->
+    <!-- TODO Delete: IDK where to put this password, I always forget it: macbubba1  -->
+
+    {% if rows %}
+        <ul>
+        {% for row in rows %}
+            {{row | safe}}
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No rows found.</p>
+    {% endif %}
+    
+</body>
+</html>

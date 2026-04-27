@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sync — The Kronos Museum</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    .sync-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--dark);
+    }
+
+    .sync-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 24px 80px;
+    }
+
+    .sync-card {
+      width: 100%;
+      max-width: 580px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .sync-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .sync-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .sync-desc {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text-light);
+      font-style: italic;
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+
+    .sync-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sync-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--dark-mid);
+      border: 1px solid rgba(201, 168, 76, 0.25);
+      border-radius: 3px;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .sync-input-wrap:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.08);
+    }
+
+    .sync-input-icon {
+      padding: 0 18px;
+      font-size: 1rem;
+      color: var(--gold-dim);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .sync-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 16px 0;
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      color: var(--cream);
+      min-width: 0;
+    }
+
+    .sync-input::placeholder {
+      color: var(--text-light);
+      opacity: 0.5;
+      font-style: italic;
+    }
+
+    .sync-submit {
+      width: 100%;
+      padding: 15px;
+      background: var(--gold);
+      border: none;
+      border-radius: 2px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dark);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .sync-submit:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .sync-submit:active {
+      transform: translateY(0);
+    }
+
+    .sync-back {
+      display: block;
+      text-align: center;
+      margin-top: 28px;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .sync-back:hover { color: var(--gold-light); }
+
+    @media (max-width: 520px) {
+      .sync-main { padding: 100px 20px 60px; }
+    }
+  </style>
+</head>
+<body class="sync-page">
+
+  {% include 'header.html' %}
+
+  <main class="sync-main">
+    <div class="sync-card">
+
+      <span class="sync-eyebrow">♄ &nbsp; Collection Sync</span>
+      <h1 class="sync-title">Sync an External Source</h1>
+      <p class="sync-desc">Paste a URL below to synchronise an external collection or data source with the museum archive.</p>
+
+      <form class="sync-form" method="POST" action="{{ url_for('main.sync') }}">
+        <div class="sync-input-wrap">
+          <span class="sync-input-icon">🔗</span>
+          <input
+            class="sync-input"
+            type="url"
+            name="sync_url"
+            placeholder="https://example.com/collection"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button type="submit" class="sync-submit">Sync</button>
+      </form>
+
+      <a href="{{ url_for('main.index') }}" class="sync-back">← Return to Museum</a>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

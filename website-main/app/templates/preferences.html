@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preferences — The Kronos Museum</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- ══════════════════════════════════════════
+       FONT SIZE — injected by Jinja2 from post data.
+       Default: 16px. Allowed range: 12px – 24px.
+  ═══════════════════════════════════════════════ -->
+  <style>
+    html {
+      font-size: {{ prefs.font_size | default(16) }}px;
+    }
+  </style>
+
+  <style>
+    /* ══════════════════════════════════════════
+       LIGHT MODE overrides (default = dark)
+    ═══════════════════════════════════════════ */
+    {% if prefs.theme == 'light' %}
+    :root {
+      --dark:      #f5f0e8;
+      --dark-mid:  #ede6d6;
+      --text-main: #2a2218;
+      --text-light:#5a4e3a;
+      --cream:     #1a140a;
+    }
+    body { background: #f5f0e8; color: #2a2218; }
+    {% endif %}
+
+    /* ══════════════════════════════════════════
+       HIGH CONTRAST overrides
+    ═══════════════════════════════════════════ */
+    {% if prefs.high_contrast %}
+    :root {
+      --gold:       #ffe066;
+      --gold-light: #fff0a0;
+      --gold-dim:   #ccb800;
+      --cream:      #ffffff;
+      --text-main:  #ffffff;
+      --text-light: #dddddd;
+      --dark:       #000000;
+      --dark-mid:   #0a0a0a;
+    }
+    body { background: #000; color: #fff; }
+    .pref-card { border-color: #ffe066 !important; }
+    {% endif %}
+
+    /* ══════════════════════════════════════════
+       PAGE LAYOUT
+    ═══════════════════════════════════════════ */
+    .prefs-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--dark);
+    }
+
+    .prefs-main {
+      flex: 1;
+      padding: 120px 48px 120px;
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .prefs-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .prefs-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .prefs-desc {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text-light);
+      font-style: italic;
+      margin-bottom: 48px;
+      line-height: 1.7;
+    }
+
+    /* ── Section heading ── */
+    .pref-section-label {
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      display: block;
+      margin-bottom: 12px;
+      margin-top: 36px;
+    }
+
+    .pref-section-label:first-of-type { margin-top: 0; }
+
+    /* ── Card ── */
+    .pref-card {
+      background: var(--dark-mid);
+      border: 1px solid rgba(201,168,76,0.14);
+      border-radius: 4px;
+      padding: 28px 28px;
+      margin-bottom: 16px;
+    }
+
+    .pref-card-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+
+    /* ── Toggle switch ── */
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .pref-row-label {
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+    }
+
+    .pref-row-hint {
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .toggle-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .toggle-input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-label {
+      display: block;
+      width: 44px;
+      height: 24px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s;
+      position: relative;
+    }
+
+    .toggle-label::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-light);
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s, background 0.25s;
+    }
+
+    .toggle-input:checked + .toggle-label {
+      background: rgba(201,168,76,0.2);
+      border-color: var(--gold);
+    }
+
+    .toggle-input:checked + .toggle-label::after {
+      transform: translateX(20px);
+      background: var(--gold);
+    }
+
+    /* ── Theme radio pills ── */
+    .theme-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-pill-input { display: none; }
+
+    .theme-pill-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 2px;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .theme-pill-input:checked + .theme-pill-label {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,168,76,0.08);
+    }
+
+    .theme-pill-label:hover { border-color: var(--gold-dim); color: var(--cream); }
+
+    /* ── Font size slider ── */
+    .font-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .font-slider-preview {
+      font-family: var(--font-body);
+      color: var(--text-main);
+      font-style: italic;
+      line-height: 1.5;
+      transition: font-size 0.2s;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slider-bound {
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-dim);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: rgba(201,168,76,0.2);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      border: 2px solid var(--dark);
+      box-shadow: 0 0 0 2px var(--gold-dim);
+    }
+
+    .font-size-value {
+      font-family: 'Courier New', monospace;
+      font-size: 0.75rem;
+      color: var(--gold);
+      width: 38px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Language / location selects ── */
+    .select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .select-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .select-group label {
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+
+    .pref-select {
+      background: rgba(8,10,16,0.7);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 2px;
+      padding: 10px 14px;
+      color: var(--cream);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      width: 100%;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a6030'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .pref-select:focus { border-color: var(--gold); }
+
+    /* ── Save bar ── */
+    .save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8,10,16,0.97);
+      border-top: 1px solid rgba(201,168,76,0.18);
+      padding: 16px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 90;
+      backdrop-filter: blur(8px);
+    }
+
+    .save-bar-hint {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+    }
+
+    .save-bar-hint strong {
+      color: var(--gold-dim);
+    }
+
+    .btn-save {
+      padding: 13px 44px;
+      background: var(--gold);
+      border: none;
+      border-radius: 2px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dark);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-save:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .btn-save:active { transform: translateY(0); }
+
+    /* ── Saved toast ── */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      right: 32px;
+      background: rgba(14,17,24,0.97);
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      padding: 12px 20px;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 600px) {
+      .prefs-main { padding: 110px 20px 100px; }
+      .select-grid { grid-template-columns: 1fr; }
+      .save-bar { padding: 14px 20px; }
+    }
+  </style>
+</head>
+<body class="prefs-page">
+
+  {% include 'header.html' %}
+
+  <main class="prefs-main">
+
+    <span class="prefs-eyebrow">♄ &nbsp; Preferences</span>
+    <h1 class="prefs-title">Display Settings</h1>
+    <p class="prefs-desc">Adjust how the museum looks and feels. Changes are saved to your browser and applied site-wide.</p>
+
+    <form id="prefs-form" method="POST" action="{{ url_for('test.preferences') }}">
+
+      <!-- ── APPEARANCE ── -->
+      <span class="pref-section-label">Appearance</span>
+
+      <div class="pref-card">
+        <p class="pref-card-title">Theme</p>
+        <div class="theme-pills">
+          <input class="theme-pill-input" type="radio" name="theme" id="theme-dark"  value="dark"
+            {{ 'checked' if prefs.theme | default('dark') == 'dark' }}>
+          <label class="theme-pill-label" for="theme-dark">🌑 Dark</label>
+
+          <input class="theme-pill-input" type="radio" name="theme" id="theme-light" value="light"
+            {{ 'checked' if prefs.theme | default('dark') == 'light' }}>
+          <label class="theme-pill-label" for="theme-light">☀️ Light</label>
+        </div>
+      </div>
+
+      <div class="pref-card">
+        <p class="pref-card-title">High Contrast</p>
+        <div class="pref-row">
+          <div>
+            <p class="pref-row-label">Enable high contrast mode</p>
+            <p class="pref-row-hint">Increases colour contrast for improved readability.</p>
+          </div>
+          <div class="toggle-wrap">
+            <input class="toggle-input" type="checkbox" id="high-contrast" name="high_contrast" value="1"
+              {{ 'checked' if prefs.high_contrast }}>
+            <label class="toggle-label" for="high-contrast"></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FONT SIZE ── -->
+      <span class="pref-section-label">Typography</span>
+
+      <div class="pref-card">
+        <p class="pref-card-title">Font Size</p>
+        <div class="font-slider-wrap">
+          <p class="font-slider-preview" id="font-preview">
+            "The stars are the ancestors of all living things. Saturn is the oldest ancestor of them all."
+          </p>
+          <div class="slider-row">
+            <span class="slider-bound">12px</span>
+            <input
+              type="range"
+              id="font-size-slider"
+              name="font_size"
+              min="12" max="24" step="1"
+              value="{{ prefs.font_size | default(16) }}"
+            />
+            <span class="slider-bound">24px</span>
+            <span class="font-size-value" id="font-size-value">{{ prefs.font_size | default(16) }}px</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LANGUAGE & LOCATION ── -->
+      <span class="pref-section-label">Language &amp; Location</span>
+
+      <div class="pref-card">
+        <p class="pref-card-title">Region Settings</p>
+        <div class="select-grid">
+
+          <div class="select-group">
+            <label for="pref-language">Language</label>
+            <select class="pref-select" id="pref-language" name="language">
+              <option value="en" {{ 'selected' if prefs.language | default('en') == 'en' }}>English</option>
+              <option value="es" {{ 'selected' if prefs.language | default('en') == 'es' }}>Español</option>
+              <option value="fr" {{ 'selected' if prefs.language | default('en') == 'fr' }}>Français</option>
+              <option value="de" {{ 'selected' if prefs.language | default('en') == 'de' }}>Deutsch</option>
+              <option value="it" {{ 'selected' if prefs.language | default('en') == 'it' }}>Italiano</option>
+              <option value="pt" {{ 'selected' if prefs.language | default('en') == 'pt' }}>Português</option>
+              <option value="ja" {{ 'selected' if prefs.language | default('en') == 'ja' }}>日本語</option>
+              <option value="zh" {{ 'selected' if prefs.language | default('en') == 'zh' }}>中文</option>
+            </select>
+          </div>
+
+          <div class="select-group">
+            <label for="pref-location">Location / Region</label>
+            <select class="pref-select" id="pref-location" name="location">
+              <option value="us" {{ 'selected' if prefs.location | default('us') == 'us' }}>United States</option>
+              <option value="gb" {{ 'selected' if prefs.location | default('us') == 'gb' }}>United Kingdom</option>
+              <option value="ca" {{ 'selected' if prefs.location | default('us') == 'ca' }}>Canada</option>
+              <option value="au" {{ 'selected' if prefs.location | default('us') == 'au' }}>Australia</option>
+              <option value="de" {{ 'selected' if prefs.location | default('us') == 'de' }}>Germany</option>
+              <option value="fr" {{ 'selected' if prefs.location | default('us') == 'fr' }}>France</option>
+              <option value="jp" {{ 'selected' if prefs.location | default('us') == 'jp' }}>Japan</option>
+              <option value="br" {{ 'selected' if prefs.location | default('us') == 'br' }}>Brazil</option>
+              <option value="other" {{ 'selected' if prefs.location | default('us') == 'other' }}>Other</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+    </form><!-- /prefs-form -->
+
+  </main>
+
+  <!-- SAVE BAR -->
+  <div class="save-bar">
+    <p class="save-bar-hint">Changes won't take effect until you <strong>Save</strong>.</p>
+    <button type="submit" form="prefs-form" class="btn-save">Save Preferences</button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">✓ &nbsp; Preferences saved</div>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    /* ── Font size slider live preview ── */
+    const slider    = document.getElementById('font-size-slider');
+    const sizeLabel = document.getElementById('font-size-value');
+    const preview   = document.getElementById('font-preview');
+
+    slider.addEventListener('input', () => {
+      const val = slider.value;
+      sizeLabel.textContent = val + 'px';
+      preview.style.fontSize = val + 'px';
+    });
+
+    /* ── Show toast briefly after successful POST ── */
+    {% if saved %}
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+    {% endif %}
+  </script>
+
+</body>
+</html>

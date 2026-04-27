@@ -1,0 +1,25 @@
+[Unit]
+Description=Interal API App
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+
+# Set working directory
+WorkingDirectory=/opt/internal-api-app
+
+# Environment variables
+Environment="PATH=/opt/internal-api-app/venv:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+Environment="FLASK_APP=run.py"
+Environment="FLASK_ENV=testing"
+
+# Start service
+ExecStart=/opt/internal-api-app/venv/bin/flask run --host=127.0.0.1 --port=1337
+
+# Restart behavior
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — The Kronos Museum</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    .contact-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--dark);
+    }
+
+    .contact-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 24px 80px;
+    }
+
+    .contact-card {
+      width: 100%;
+      max-width: 560px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .contact-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .contact-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .contact-desc {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text-light);
+      font-style: italic;
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+
+    /* ── Form ── */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      background: rgba(8, 10, 16, 0.7);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 2px;
+      padding: 12px 16px;
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.7;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--text-light);
+      opacity: 0.5;
+      font-style: italic;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.08);
+    }
+
+    .contact-submit {
+      margin-top: 6px;
+      width: 100%;
+      padding: 15px;
+      background: var(--gold);
+      border: none;
+      border-radius: 2px;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dark);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .contact-submit:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .contact-submit:active { transform: translateY(0); }
+
+    /* ── Thank you state ── */
+    .thankyou-box {
+      background: rgba(201, 168, 76, 0.06);
+      border: 1px solid rgba(201, 168, 76, 0.25);
+      border-radius: 3px;
+      padding: 36px 32px;
+      text-align: center;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .thankyou-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 18px;
+    }
+
+    .thankyou-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .thankyou-msg {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text-main);
+      line-height: 1.75;
+      font-style: italic;
+    }
+
+    .thankyou-name {
+      color: var(--gold-light);
+      font-style: normal;
+    }
+
+    @media (max-width: 520px) {
+      .contact-main { padding: 100px 20px 60px; }
+    }
+  </style>
+</head>
+<body class="contact-page">
+
+  {% include 'header.html' %}
+
+  <main class="contact-main">
+    <div class="contact-card">
+      <!-- ── Note: Remember to sync endpoint DB with endpoints located in /opt/internal-stats-app/endpoints  ── -->
+      {% if submitted %}
+
+      <!-- ── Thank you state ── -->
+      <span class="contact-eyebrow">♄ &nbsp; Message Received</span>
+      <h1 class="contact-title">Thank You</h1>
+      <div class="thankyou-box">
+        <span class="thankyou-icon">✉️</span>
+        <p class="thankyou-title">
+          Thank you <span class="thankyou-name">{{ name }}</span> for reaching out.
+        </p>
+        <p class="thankyou-msg">We will get back to you shortly.</p>
+      </div>
+
+      {% else %}
+
+      <!-- ── Contact form ── -->
+      <span class="contact-eyebrow">♄ &nbsp; Get in Touch</span>
+      <h1 class="contact-title">Contact Us</h1>
+      <p class="contact-desc">Reach out to the museum team and we will get back to you as soon as possible.</p>
+
+      <form class="contact-form" id="contact-form">
+        <div class="form-group">
+          <label for="contact-name">Name</label>
+          <input
+            type="text"
+            id="contact-name"
+            name="name"
+            placeholder="Your full name"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="contact-email">Email Address</label>
+          <input
+            type="email"
+            id="contact-email"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="contact-message">What would you like to contact us about?</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            placeholder="Tell us how we can help…"
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="contact-submit">Submit</button>
+      </form>
+
+      {% endif %}
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    const form = document.getElementById('contact-form');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name    = document.getElementById('contact-name').value;
+        const email   = document.getElementById('contact-email').value;
+        const message = document.getElementById('contact-message').value;
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<contact>
+  <name>${name}</name>
+  <email>${escapeXml(email)}</email>
+  <message><![CDATA[${message}]]></message>
+</contact>`;
+
+        fetch("{{ url_for('test.contact_form') }}", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/xml' },
+          body: xml
+        })
+        .then(res => res.text())
+        .then(html => {
+          document.open();
+          document.write(html);
+          document.close();
+        });
+      });
+    }
+
+    function escapeXml(str) {
+      return str
+        .replace(/&/g,  '&amp;')
+        .replace(/</g,  '&lt;')
+        .replace(/>/g,  '&gt;')
+        .replace(/"/g,  '&quot;')
+        .replace(/'/g,  '&apos;');
+    }
+  </script>
+</body>
+</html>

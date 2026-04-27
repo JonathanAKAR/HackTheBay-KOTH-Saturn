@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Library — Staff Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="dashboard-page">
+
+  {% include 'header.html' %}
+
+  <div class="dashboard-wrap">
+
+    <!-- SIDEBAR TABS -->
+    <aside class="dash-sidebar">
+      <p class="dash-sidebar-label">Staff Dashboard</p>
+      <nav class="dash-tabs">
+        <a href="{{ url_for('staff.artifact_manager') }}" class="dash-tab">
+          <span class="dash-tab-icon">🏺</span> Artifact Manager
+        </a>
+        <a href="{{ url_for('staff.image_upload') }}" class="dash-tab active">
+          <span class="dash-tab-icon">🖼️</span> Media Library
+        </a>
+        <a href="{{ url_for('staff.note_viewer') }}" class="dash-tab">
+          <span class="dash-tab-icon">📋</span> Note Viewer
+        </a>
+        {% if session['role'] == 'tester' %}
+        <a href="{{ url_for('staff.image_upload_via_url') }}" class="dash-tab">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+        </a>
+        {% else %}
+        <span class="dash-tab dash-tab-disabled">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+          <span class="dash-tab-pill">Soon</span>
+        </span>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash-main">
+
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title">Media Library</h1>
+          <p class="dash-subtitle">Upload images to <code style="font-size:0.8rem;color:var(--gold-dim);">/uploaded_images/</code>. Files with the same name will be overwritten.</p>
+        </div>
+      </div>
+
+      <!-- UPLOAD CARD -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Upload Image</span>
+        </div>
+
+        <form
+          class="upload-form"
+          method="POST"
+          action="{{ url_for('staff.image_upload') }}"
+          enctype="multipart/form-data"
+          id="upload-form"
+        >
+
+          <div class="drop-zone" id="drop-zone">
+            <span class="drop-icon">🖼️</span>
+            <p class="drop-label">Drag &amp; drop an image here</p>
+            <p class="drop-sub">or</p>
+            <label class="btn-choose" for="file-input">Choose File</label>
+            <input type="file" id="file-input" name="image" accept="image/*" required hidden />
+            <p class="drop-filename" id="drop-filename">No file selected</p>
+          </div>
+
+          <!-- Preview -->
+          <div class="upload-preview" id="upload-preview" style="display:none;">
+            <img id="preview-img" src="" alt="Preview" />
+            <div class="preview-meta">
+              <span class="preview-name" id="preview-name"></span>
+              <button type="button" class="btn-clear-preview" id="clear-preview">✕ Remove</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-upload" id="upload-btn" disabled>Upload to Library</button>
+        </form>
+      </div>
+
+      <!-- EXISTING IMAGES GRID -->
+      {% if images %}
+      <div class="dash-card" style="margin-top:28px;">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Current Images</span>
+          <span class="dash-count">{{ images | length }} file{{ 's' if images | length != 1 else '' }}</span>
+        </div>
+        <div class="media-grid">
+          {% for img in images %}
+          <div class="media-item">
+            <div class="media-thumb">
+              <img src="/uploaded_images/{{ img }}" alt="{{ img }}" loading="lazy" />
+            </div>
+            <p class="media-filename" title="{{ img }}">{{ img }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    const dropZone   = document.getElementById('drop-zone');
+    const fileInput  = document.getElementById('file-input');
+    const filename   = document.getElementById('drop-filename');
+    const preview    = document.getElementById('upload-preview');
+    const previewImg = document.getElementById('preview-img');
+    const previewNm  = document.getElementById('preview-name');
+    const clearBtn   = document.getElementById('clear-preview');
+    const uploadBtn  = document.getElementById('upload-btn');
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      filename.textContent = file.name;
+      previewNm.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        previewImg.src = e.target.result;
+        preview.style.display = 'flex';
+        dropZone.style.display = 'none';
+        uploadBtn.disabled = false;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      // Assign to input so the form submits it
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+      handleFile(file);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      fileInput.value = '';
+      preview.style.display = 'none';
+      dropZone.style.display = 'flex';
+      filename.textContent = 'No file selected';
+      uploadBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

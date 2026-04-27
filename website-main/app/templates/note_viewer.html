@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Note Viewer — Staff Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="dashboard-page">
+
+  {% include 'header.html' %}
+
+  <div class="dashboard-wrap">
+
+    <!-- SIDEBAR TABS -->
+    <aside class="dash-sidebar">
+      <p class="dash-sidebar-label">Staff Dashboard</p>
+      <nav class="dash-tabs">
+        <a href="{{ url_for('staff.artifact_manager') }}" class="dash-tab">
+          <span class="dash-tab-icon">🏺</span> Artifact Manager
+        </a>
+        <a href="{{ url_for('staff.image_upload') }}" class="dash-tab">
+          <span class="dash-tab-icon">🖼️</span> Media Library
+        </a>
+        <a href="{{ url_for('staff.note_viewer') }}" class="dash-tab active">
+          <span class="dash-tab-icon">📋</span> Note Viewer
+        </a>
+        {% if session['role'] == 'tester' %}
+        <a href="{{ url_for('staff.image_upload_via_url') }}" class="dash-tab">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+        </a>
+        {% else %}
+        <span class="dash-tab dash-tab-disabled">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+          <span class="dash-tab-pill">Soon</span>
+        </span>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash-main">
+
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title">Note Viewer</h1>
+          <p class="dash-subtitle">Enter a note filename to retrieve and display its contents.</p>
+        </div>
+      </div>
+
+      <!-- REQUEST FORM -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Load Note</span>
+        </div>
+
+        <form class="note-form" method="POST" action="{{ url_for('staff.note_viewer') }}">
+          <div class="note-input-row">
+            <div class="note-input-wrap">
+              <span class="note-input-prefix">note name:</span>
+              <input
+                class="note-input"
+                type="text"
+                name="note_name"
+                placeholder="filename"
+                value=""
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-load-note">Load</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- NOTE CONTENT -->
+      {% if note_content is defined %}
+      <div class="dash-card note-output-card" style="margin-top:24px;">
+        <div class="dash-card-header">
+          <span class="dash-card-title">
+            📄 {{ note_name }}
+          </span>
+        </div>
+        <div class="note-content", style="white-space: pre-wrap;">
+{{ note_content | safe }}
+        </div>
+      </div>
+
+      {% elif note_error is defined %}
+      <div class="dash-card note-error-card" style="margin-top:24px;">
+        <div class="note-error-inner">
+          <span class="note-error-icon">⚠</span>
+          <div>
+            <p class="note-error-title">Could not load note</p>
+            <p class="note-error-msg">{{ note_error }}</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Kronos Museum — Saturn & The God of Time</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  {% include 'header.html' %}
+
+  <!-- HERO -->
+  <section class="hero" id="hero" style="background-image: url('static/images/saturn-bg.jpg');">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Est. MMXXV · Tampa, Florida</p>
+      <h1 class="hero-title">Where Time<br /><em>Began</em></h1>
+      <p class="hero-subtitle">A journey through the mythology, astronomy, and ancient philosophy of Saturn — the planet that taught humanity to count the years.</p>
+      <div class="hero-divider"></div>
+      <p class="hero-scroll">↓ Descend into the Archive</p>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section section-about" id="about">
+    <div class="container two-col">
+      <div class="col-label">
+        <span class="section-tag">I. The Museum</span>
+      </div>
+      <div class="col-content">
+        <h2>A Temple to the Ringed World</h2>
+        <p>The Kronos Museum of Astronomical Antiquity is a living archive where science and mythology converge. Our collection spans ancient Mesopotamian star catalogues, Roman cult objects dedicated to Saturnus, and modern instruments of planetary observation — all united by a single subject: Saturn, the ringed giant that humanity has watched, feared, and venerated for millennia.</p>
+        <p>Saturn takes 29.5 years to complete one orbit of the Sun, a pace so slow and deliberate that ancient sky-watchers naturally linked it with Kronos — the Greek Titan of time — and later with the Roman Saturnus, god of the harvest and the golden age. That thread, from Babylonian clay tablets to NASA spacecraft, is the story this museum tells.</p>
+        <blockquote>
+          "The stars are the ancestors of all living things. Saturn is the oldest ancestor of them all."
+          <cite>— Inscription at the museum entrance</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER BAND -->
+  <div class="band-divider">
+    <span>♄ · KRONOS · SATURNUS · NINURTA · ♄</span>
+  </div>
+
+  <!-- CTA BUTTONS -->
+  <section class="section section-cta" id="visit">
+    <div class="container cta-container">
+      <p class="cta-label">Begin Your Visit</p>
+      <h2 class="cta-heading">The Museum Awaits</h2>
+      <p class="cta-sub">Choose your path through the collection. Explore the mythology, or walk the halls of astronomical science.</p>
+      <div class="cta-buttons">
+        <a href="/museum" class="cta-btn cta-btn-primary">
+          <span class="cta-btn-icon">🏛️</span>
+          <span class="cta-btn-text">
+            <strong>Enter the Mythology Wing</strong>
+            <em>Explore artifacts of Kronos, Saturnus & the Ancient World</em>
+          </span>
+          <span class="cta-btn-arrow">→</span>
+        </a>
+        <a href="/sync" class="cta-btn cta-btn-secondary">
+          <span class="cta-btn-icon">🔭</span>
+          <span class="cta-btn-text">
+            <strong>Enter the Astronomy Wing</strong>
+            <em>Synchronise our collection with other planetary museums</em>
+          </span>
+          <span class="cta-btn-arrow">→</span>
+        </a>
+        <a href="/philanthropy" class="cta-btn cta-btn-primary">
+          <span class="cta-btn-icon">💰</span>
+          <span class="cta-btn-text">
+            <strong>Community Impact</strong>
+            <em>Learn what we do for global and local communities</em>
+          </span>
+          <span class="cta-btn-arrow">→</span>
+        </a>
+        <a href="/plan_your_visit" class="cta-btn cta-btn-primary">
+          <span class="cta-btn-icon">📡</span>
+          <span class="cta-btn-text">
+            <strong>Plan your visit</strong>
+            <em>Map out your trip to the wonderous planet of Saturn</em>
+          </span>
+          <span class="cta-btn-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div id="footer-placeholder"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

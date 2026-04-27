@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan Your Visit — The Kronos Museum</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Page banner ── */
+    .page-banner {
+      padding: 160px 48px 90px;
+      background: linear-gradient(to bottom, rgba(8,10,16,0.0) 0%, var(--dark) 100%),
+                  radial-gradient(ellipse at 40% 0%, rgba(201,168,76,0.06) 0%, transparent 65%);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      max-width: 800px;
+    }
+
+    .page-banner .section-tag { position: static; margin-bottom: 16px; }
+
+    .page-banner h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .page-banner h1 em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .page-banner p {
+      font-size: 1.1rem;
+      color: var(--text-main);
+      line-height: 1.8;
+      max-width: 580px;
+    }
+
+    /* ── Info strip ── */
+    .info-strip {
+      background: var(--dark-mid);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 0 48px;
+    }
+
+    .info-strip-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .info-strip-item {
+      padding: 36px 24px;
+      border-right: 1px solid rgba(201,168,76,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-strip-item:last-child { border-right: none; }
+
+    .info-strip-icon {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+    }
+
+    .info-strip-label {
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+
+    .info-strip-value {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--cream);
+      line-height: 1.5;
+    }
+
+    /* ── Hotel cards ── */
+    .hotel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .hotel-card {
+      background: var(--dark-mid);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .hotel-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+
+    .hotel-card-header {
+      padding: 28px 28px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hotel-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .hotel-distance {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .hotel-stars {
+      color: var(--gold);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      flex-shrink: 0;
+    }
+
+    .hotel-body {
+      padding: 16px 28px 28px;
+    }
+
+    .hotel-divider {
+      width: 32px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin: 14px 0;
+    }
+
+    .hotel-desc {
+      font-size: 0.93rem;
+      color: var(--text-main);
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .hotel-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hotel-tag {
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    /* ── Getting here ── */
+    .directions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .direction-card {
+      background: var(--dark-mid);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 4px;
+      padding: 28px 24px;
+    }
+
+    .direction-icon {
+      font-size: 1.6rem;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .direction-card h3 {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .direction-card p {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.72;
+    }
+
+    @media (max-width: 700px) {
+      .page-banner { padding: 130px 24px 60px; }
+      .info-strip { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  {% include 'header.html' %}
+
+  <!-- BANNER -->
+  <div class="page-banner">
+    <span class="section-tag">Plan Your Visit</span>
+    <h1>Come &amp; <em>Explore</em></h1>
+    <p>Everything you need to plan your trip to the Kronos Museum — opening hours, directions, and a curated selection of nearby hotels for those travelling from further afield.</p>
+  </div>
+  
+
+  <!-- INFO STRIP -->
+  <div class="info-strip">
+    <div class="info-strip-inner">
+      <div class="info-strip-item">
+        <span class="info-strip-icon">🕙</span>
+        <span class="info-strip-label">Opening Hours</span>
+        <span class="info-strip-value">Tue – Sun<br />10:00 am – 6:00 pm</span>
+      </div>
+      <div class="info-strip-item">
+        <span class="info-strip-icon">📍</span>
+        <span class="info-strip-label">Address</span>
+        <span class="info-strip-value">1 Kronos Plaza<br />Tampa, FL 33602</span>
+      </div>
+      <div class="info-strip-item">
+        <span class="info-strip-icon">🎟️</span>
+        <span class="info-strip-label">Admission</span>
+        <span class="info-strip-value">Adults $18<br />Under 16 Free</span>
+      </div>
+      <div class="info-strip-item">
+        <span class="info-strip-icon">🚗</span>
+        <span class="info-strip-label">Parking</span>
+        <span class="info-strip-value">On-site garage<br />$8 flat rate</span>
+      </div>
+      <div class="info-strip-item">
+        <span class="info-strip-icon">♿</span>
+        <span class="info-strip-label">Accessibility</span>
+        <span class="info-strip-value">Fully accessible<br />Audio guides available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEARBY HOTELS -->
+  <section class="section" style="background: var(--dark);">
+    <div class="container">
+      <div class="section-header-centered">
+        <span class="section-tag">Where to Stay</span>
+        <h2 style="font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.6rem);color:var(--cream);font-weight:600;letter-spacing:0.03em;margin-bottom:0;">Nearby Hotels</h2>
+      </div>
+      <div class="hotel-grid">
+
+        <div class="hotel-card">
+          <div class="hotel-card-header">
+            <div>
+              <p class="hotel-name">The Riverwalk Grand</p>
+              <p class="hotel-distance">0.3 miles from the museum</p>
+            </div>
+            <span class="hotel-stars">★★★★★</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-divider"></div>
+            <p class="hotel-desc">A landmark luxury hotel on Tampa's waterfront promenade, offering sweeping views of the Hillsborough River. The museum has a preferred rate arrangement with the Riverwalk Grand — quote "Kronos Guest" at booking for a 15% discount.</p>
+            <div class="hotel-tags">
+              <span class="hotel-tag">Luxury</span>
+              <span class="hotel-tag">Waterfront</span>
+              <span class="hotel-tag">Preferred Partner</span>
+              <span class="hotel-tag">Valet Parking</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hotel-card">
+          <div class="hotel-card-header">
+            <div>
+              <p class="hotel-name">Hotel Ybor Heritage</p>
+              <p class="hotel-distance">0.9 miles from the museum</p>
+            </div>
+            <span class="hotel-stars">★★★★</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-divider"></div>
+            <p class="hotel-desc">A boutique hotel housed in a restored 1920s cigar factory in the historic Ybor City district. Rich in local character and within easy walking distance of Tampa's best dining. An excellent choice for culturally inclined visitors.</p>
+            <div class="hotel-tags">
+              <span class="hotel-tag">Boutique</span>
+              <span class="hotel-tag">Historic Building</span>
+              <span class="hotel-tag">Walkable</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hotel-card">
+          <div class="hotel-card-header">
+            <div>
+              <p class="hotel-name">Bayshore Suites Tampa</p>
+              <p class="hotel-distance">1.2 miles from the museum</p>
+            </div>
+            <span class="hotel-stars">★★★★</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-divider"></div>
+            <p class="hotel-desc">Spacious suite-style accommodation overlooking Bayshore Boulevard, one of the longest continuous sidewalks in the United States. Ideal for families or longer stays, with full kitchen facilities and complimentary bicycle hire.</p>
+            <div class="hotel-tags">
+              <span class="hotel-tag">Suites</span>
+              <span class="hotel-tag">Family Friendly</span>
+              <span class="hotel-tag">Bike Hire</span>
+              <span class="hotel-tag">Bay Views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hotel-card">
+          <div class="hotel-card-header">
+            <div>
+              <p class="hotel-name">The Saturn Inn</p>
+              <p class="hotel-distance">0.1 miles from the museum</p>
+            </div>
+            <span class="hotel-stars">★★★</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-divider"></div>
+            <p class="hotel-desc">A charming, independently owned inn directly adjacent to the museum — by far the most convenient option for visitors. Rooms are modestly sized but thoughtfully furnished, with a small courtyard garden and complimentary breakfast included.</p>
+            <div class="hotel-tags">
+              <span class="hotel-tag">Independent</span>
+              <span class="hotel-tag">Breakfast Included</span>
+              <span class="hotel-tag">Closest to Museum</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hotel-card">
+          <div class="hotel-card-header">
+            <div>
+              <p class="hotel-name">Curtis Hixon Courtyard</p>
+              <p class="hotel-distance">0.5 miles from the museum</p>
+            </div>
+            <span class="hotel-stars">★★★</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-divider"></div>
+            <p class="hotel-desc">Reliable, well-priced accommodation near Curtis Hixon Waterfront Park. A solid mid-range option with consistent service, free parking, and quick access to the Tampa Riverwalk. Popular with conference and weekend visitors alike.</p>
+            <div class="hotel-tags">
+              <span class="hotel-tag">Mid-Range</span>
+              <span class="hotel-tag">Free Parking</span>
+              <span class="hotel-tag">Park Views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hotel-card">
+          <div class="hotel-card-header">
+            <div>
+              <p class="hotel-name">The Tampa Art District Hostel</p>
+              <p class="hotel-distance">0.7 miles from the museum</p>
+            </div>
+            <span class="hotel-stars">★★</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-divider"></div>
+            <p class="hotel-desc">Affordable private and shared rooms in a lively, creative neighbourhood. The hostel hosts regular astronomy nights on its rooftop terrace in partnership with the museum — ask at reception for the current schedule.</p>
+            <div class="hotel-tags">
+              <span class="hotel-tag">Budget</span>
+              <span class="hotel-tag">Rooftop Terrace</span>
+              <span class="hotel-tag">Museum Partner</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- GETTING HERE -->
+  <section class="section" style="background: var(--dark-mid); border-top: 1px solid rgba(201,168,76,0.08);">
+    <div class="container">
+      <div class="section-header-centered">
+        <span class="section-tag">Directions</span>
+        <h2 style="font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.6rem);color:var(--cream);font-weight:600;letter-spacing:0.03em;margin-bottom:0;">Getting Here</h2>
+      </div>
+      <div class="directions-grid">
+        <div class="direction-card">
+          <span class="direction-icon">✈️</span>
+          <h3>From Tampa International</h3>
+          <p>Take the Silver Line MetroRapid to downtown Tampa (approx. 25 min), then walk 8 minutes along the Riverwalk. Rideshare from the airport takes around 15 minutes.</p>
+        </div>
+        <div class="direction-card">
+          <span class="direction-icon">🚌</span>
+          <h3>By Bus</h3>
+          <p>HART routes 1, 6, and 30 stop directly on Kronos Plaza. The Marion Transit Center, a major interchange hub, is a 10-minute walk to the north.</p>
+        </div>
+        <div class="direction-card">
+          <span class="direction-icon">🚗</span>
+          <h3>By Car</h3>
+          <p>From I-275, take Exit 44 (Ashley Drive) southbound. Turn left on Whiting Street and follow signs to Kronos Plaza. On-site parking is available in the adjacent garage.</p>
+        </div>
+        <div class="direction-card">
+          <span class="direction-icon">🚲</span>
+          <h3>By Bicycle</h3>
+          <p>The Tampa Riverwalk cycle path connects directly to the museum's entrance. Coast Bike Share stations are located on both the north and south sides of the building.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

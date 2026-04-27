@@ -1,0 +1,239 @@
+<footer class="site-footer">
+
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-symbol">♄</span>
+      <div>
+        <span class="footer-logo-title">The Kronos Museum</span>
+        <span class="footer-logo-sub">of Astronomical Antiquity</span>
+      </div>
+    </div>
+    <p class="footer-tagline">
+      <em>"Time is not a river — it is a ring."</em>
+    </p>
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-mid">
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/museum">Mythology Wing</a></li>
+        <li><a href="/sync">Astronomy Wing</a></li>
+        <li><a href="">The Collection</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Visit</h4>
+      <ul>
+        <li>Tampa, Florida</li>
+        <li>Open Tue–Sun · 10am–6pm</li>
+        <li>Closed Mondays &amp; Federal Holidays</li>
+        <li><a href="/plan_your_visit">Plan Your Visit →</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="">Newsletter</a></li>
+        <li><a href="">Press &amp; Media</a></li>
+        <li><a href="">Education Programs</a></li>
+        <li><a href="{{url_for('auth.login')}}" class="footer-admin-link">Admin Login</a></li>
+      </ul>
+    </div>
+    <div class="footer-col footer-col-symbol">
+      <span class="footer-big-symbol">♄</span>
+    </div>
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">
+      &copy; <span id="footer-year"></span> The Kronos Museum of Astronomical Antiquity. All rights reserved.
+    </p>
+    <div class="footer-legal">
+      <a href="">Privacy Policy</a>
+      <a href="">Terms of Use</a>
+      <a href="">Accessibility</a>
+    </div>
+  </div>
+
+</footer>
+
+<style>
+  /* ── FOOTER STYLES ── */
+  .site-footer {
+    background: #05070c;
+    border-top: 1px solid rgba(201, 168, 76, 0.2);
+    padding: 70px 48px 36px;
+    font-family: 'Raleway', sans-serif;
+    color: #9a9080;
+  }
+
+  .footer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .footer-symbol {
+    font-size: 2rem;
+    color: #c9a84c;
+    line-height: 1;
+  }
+
+  .footer-logo-title {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    color: #f0e9d6;
+    text-transform: uppercase;
+  }
+
+  .footer-logo-sub {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #7a6030;
+    text-transform: uppercase;
+  }
+
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: #7a6030;
+    font-style: italic;
+  }
+
+  .footer-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(201, 168, 76, 0.12);
+    margin-bottom: 40px;
+  }
+
+  .footer-mid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 40px;
+    margin-bottom: 40px;
+    max-width: 1200px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #c9a84c;
+    margin-bottom: 18px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col ul li,
+  .footer-col ul li a {
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    color: #9a9080;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-col ul li a:hover {
+    color: #e8cc80;
+  }
+
+  .footer-admin-link {
+    color: #7a6030 !important;
+    font-style: italic;
+  }
+
+  .footer-admin-link:hover {
+    color: #c9a84c !important;
+  }
+
+  .footer-col-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .footer-big-symbol {
+    font-size: 5rem;
+    color: rgba(201, 168, 76, 0.08);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: #5a5248;
+  }
+
+  .footer-legal {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-legal a {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: #5a5248;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-legal a:hover {
+    color: #c9a84c;
+  }
+
+  @media (max-width: 700px) {
+    .site-footer {
+      padding: 50px 24px 28px;
+    }
+    .footer-top {
+      flex-direction: column;
+    }
+    .footer-bottom {
+      flex-direction: column;
+      text-align: center;
+    }
+    .footer-col-symbol {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /* Set dynamic year in footer */
+  const yearEl = document.getElementById('footer-year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+</script>

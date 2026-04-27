@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload via URL — Staff Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="dashboard-page">
+
+  {% include 'header.html' %}
+
+  <div class="dashboard-wrap">
+
+    <!-- SIDEBAR TABS -->
+    <aside class="dash-sidebar">
+      <p class="dash-sidebar-label">Staff Dashboard</p>
+      <nav class="dash-tabs">
+        <a href="{{ url_for('staff.artifact_manager') }}" class="dash-tab">
+          <span class="dash-tab-icon">🏺</span> Artifact Manager
+        </a>
+        <a href="{{ url_for('staff.image_upload') }}" class="dash-tab">
+          <span class="dash-tab-icon">🖼️</span> Media Library
+        </a>
+        <a href="{{ url_for('staff.note_viewer') }}" class="dash-tab">
+          <span class="dash-tab-icon">📋</span> Note Viewer
+        </a>
+        {% if session['role'] == 'tester' %}
+        <a href="{{ url_for('staff.image_upload_via_url') }}" class="dash-tab active">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+        </a>
+        {% else %}
+        <span class="dash-tab dash-tab-disabled active">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+          <span class="dash-tab-pill">Soon</span>
+        </span>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash-main">
+
+      {% if session['role'] == 'tester' %}
+
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title">Upload via URL</h1>
+          <p class="dash-subtitle">Fetch a remote image by URL and save it to the media library.</p>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Image URL</span>
+        </div>
+        {% if error_message %}
+        <div class="note-error-inner" style="margin: 16px 24px 0; border: 1px solid rgba(180,60,60,0.3); border-radius: 3px;">
+          <span class="note-error-icon">⚠</span>
+          <div>
+            <p class="note-error-title">Error</p>
+            <p class="note-error-msg">{{ error_message }}</p>
+          </div>
+        </div>
+        {% endif %}
+        <form class="upload-form" method="POST" action="{{ url_for('staff.image_upload_via_url') }}">
+          <div class="note-input-row">
+            <div class="note-input-wrap">
+              <span class="note-input-prefix">url</span>
+              <input
+                class="note-input"
+                type="url"
+                name="image_url"
+                placeholder="https://example.com/image.png"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-load-note">Upload</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- EXISTING IMAGES GRID -->
+      {% if images %}
+      <div class="dash-card" style="margin-top:28px;">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Current Images</span>
+          <span class="dash-count">{{ images | length }} file{{ 's' if images | length != 1 else '' }}</span>
+        </div>
+        <div class="media-grid">
+          {% for img in images %}
+          <div class="media-item">
+            <div class="media-thumb">
+              <img src="/uploaded_images/{{ img }}" alt="{{ img }}" loading="lazy" />
+            </div>
+            <p class="media-filename" title="{{ img }}">{{ img }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% else %}
+
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title" style="opacity:0.4;">Upload via URL</h1>
+          <p class="dash-subtitle" style="opacity:0.4;">This feature is not yet available.</p>
+        </div>
+      </div>
+
+      <div class="dash-card coming-soon-card">
+        <span class="coming-soon-icon">🔗</span>
+        <h2 class="coming-soon-title">Coming Soon</h2>
+        <p class="coming-soon-msg">This feature is currently under development and will be enabled in a future update.</p>
+      </div>
+
+      {% endif %}
+
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

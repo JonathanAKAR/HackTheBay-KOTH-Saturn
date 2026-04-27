@@ -1,0 +1,71 @@
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-symbol">♄</span>
+      <div class="logo-text">
+        <span class="logo-title">The Kronos Museum</span>
+        <span class="logo-sub">of Astronomical Antiquity</span>
+      </div>
+    </div>
+
+    {% if logged_in %}
+    <nav class="site-nav">
+      <span class="header-session-badge">
+        <span class="header-session-dot"></span>
+        {{ session_role | default('Admin') | capitalize }}
+      </span>
+      <a href="{{ url_for('main.index') }}">Museum</a>
+      <a href="{{ url_for('staff.artifact_manager') }}">Artifacts</a>
+      <a href="{{ url_for('staff.image_upload') }}">Media</a>
+      <a href="{{ url_for('staff.note_viewer') }}">Notes</a>
+      <a href="{{ url_for('auth.logout') }}" class="btn-logout">Log Out</a>
+    </nav>
+
+    {% else %}
+    <nav class="site-nav">
+      <a href="{{ url_for('main.index') }}#about">About</a>
+      <a href="{{ url_for('main.index') }}#visit">Visit</a>
+      <a href="{{ url_for('auth.login') }}" class="btn-admin">Admin Login</a>
+    </nav>
+    {% endif %}
+
+  </div>
+</header>
+
+<style>
+  .header-session-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+
+  .header-session-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5cb85c;
+    display: inline-block;
+    box-shadow: 0 0 6px rgba(92,184,92,0.6);
+  }
+
+  .btn-logout {
+    border: 1px solid rgba(180, 60, 60, 0.4) !important;
+    color: #c07070 !important;
+    padding: 8px 20px !important;
+    border-radius: 2px;
+    transition: background 0.2s, color 0.2s !important;
+  }
+
+  .btn-logout:hover {
+    background: rgba(180,60,60,0.15) !important;
+    color: #e08080 !important;
+  }
+</style>

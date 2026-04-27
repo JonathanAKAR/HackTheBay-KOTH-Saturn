@@ -1,0 +1,11 @@
+TODO:
+● We need to implement internal api (the current way we are doing it in prod is not scalable)
+● I have to ask jeremy if there are any more endpoints that he wants to implement
+● Currently, we only have 14 artifacts in storage, we seriously need to start importing
+
+CONSIDERING:
+● I might also consider changing the project structure, currently we have the following routes:
+    ● main
+    ● auth
+    ● staff
+● Our intern decided that putting notes directory inside of the staff route was a good idea, I'll need to change that later so its more organized  

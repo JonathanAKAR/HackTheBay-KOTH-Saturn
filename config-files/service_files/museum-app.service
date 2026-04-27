@@ -1,0 +1,26 @@
+[Unit]
+Description=Museum App
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+
+# Set working directory
+WorkingDirectory=/var/www/museum-app
+
+# Environment variables
+Environment="PATH=/var/www/museum-app/venv:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+Environment="FLASK_APP=run.py"
+Environment="FLASK_ENV=production"
+Environment="TMP=8e8cca3885541b9ce3cd5e8b40019367"
+
+# Start service
+ExecStart=/var/www/museum-app/venv/bin/flask run --host=127.0.0.1 --port=8000
+
+# Restart behavior
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

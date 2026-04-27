@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Philanthropy — The Kronos Museum</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Page banner ── */
+    .page-banner {
+      padding: 160px 48px 90px;
+      background: linear-gradient(to bottom, rgba(8,10,16,0.0) 0%, var(--dark) 100%),
+                  radial-gradient(ellipse at 60% 0%, rgba(201,168,76,0.07) 0%, transparent 65%);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      max-width: 800px;
+    }
+
+    .page-banner .section-tag { position: static; margin-bottom: 16px; }
+
+    .page-banner h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .page-banner h1 em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .page-banner p {
+      font-size: 1.1rem;
+      color: var(--text-main);
+      line-height: 1.8;
+      max-width: 620px;
+    }
+
+    /* ── Stat bar ── */
+    .stat-bar {
+      background: var(--dark-mid);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 0 48px;
+    }
+
+    .stat-bar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .stat-item {
+      padding: 40px 24px;
+      border-right: 1px solid rgba(201,168,76,0.08);
+      text-align: center;
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--gold);
+      display: block;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+
+    /* ── Initiative cards ── */
+    .initiative-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .initiative-card {
+      background: var(--dark-mid);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 4px;
+      padding: 36px 32px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .initiative-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+
+    .initiative-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 18px;
+    }
+
+    .initiative-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .initiative-card p {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      line-height: 1.78;
+    }
+
+    /* ── Donate CTA ── */
+    .donate-band {
+      background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, rgba(8,10,16,0) 60%);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      padding: 90px 48px;
+      text-align: center;
+    }
+
+    .donate-band h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .donate-band p {
+      font-size: 1rem;
+      color: var(--text-main);
+      max-width: 520px;
+      margin: 0 auto 36px;
+      line-height: 1.75;
+    }
+
+    .btn-donate {
+      display: inline-block;
+      padding: 16px 48px;
+      background: var(--gold);
+      border-radius: 2px;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dark);
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-donate:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 700px) {
+      .page-banner { padding: 130px 24px 60px; }
+      .stat-bar { padding: 0 24px; }
+      .donate-band { padding: 60px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  {% include 'header.html' %}
+
+  <!-- BANNER -->
+  <div class="page-banner">
+    <span class="section-tag" >Giving Back</span>
+    <h1>Philanthropy &amp;<br /><em>Community</em></h1>
+    <p>The Kronos Museum believes that the wonder of the cosmos belongs to everyone. Through education, outreach, and conservation, we invest in the communities and institutions that keep curiosity alive.</p>
+  </div>
+
+  <!-- STAT BAR -->
+  <div class="stat-bar">
+    <div class="stat-bar-inner">
+      <div class="stat-item">
+        <span class="stat-number">$2.4M</span>
+        <span class="stat-label">Donated since founding</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">38</span>
+        <span class="stat-label">Partner schools</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">12,000+</span>
+        <span class="stat-label">Students reached annually</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">6</span>
+        <span class="stat-label">Active grant programmes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INITIATIVES -->
+  <section class="section" style="background: var(--dark);">
+    <div class="container">
+      <div class="section-header-centered">
+        <span class="section-tag">Our Initiatives</span>
+        <h2 class="col-content" style="font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.6rem);color:var(--cream);font-weight:600;letter-spacing:0.03em;">How We Give</h2>
+      </div>
+      <div class="initiative-grid">
+
+        <div class="initiative-card">
+          <span class="initiative-icon">🎓</span>
+          <h3>Saturn Scholars Programme</h3>
+          <p>Full bursaries for undergraduates pursuing degrees in astronomy, archaeology, or classical history at Florida universities. Four scholars are selected each academic year through a competitive application process open to all Florida residents.</p>
+        </div>
+
+        <div class="initiative-card">
+          <span class="initiative-icon">🏫</span>
+          <h3>Schools Outreach</h3>
+          <p>Our travelling exhibition visits Title I schools across the Tampa Bay area, bringing replica artifacts, hands-on telescope sessions, and curriculum-aligned workshops directly to classrooms that cannot visit the museum in person.</p>
+        </div>
+
+        <div class="initiative-card">
+          <span class="initiative-icon">🔭</span>
+          <h3>Dark Sky Conservation Fund</h3>
+          <p>We partner with the International Dark-Sky Association to fund light pollution reduction efforts across Florida. Preserving dark skies is not merely an aesthetic concern — it is a prerequisite for public engagement with astronomy.</p>
+        </div>
+
+        <div class="initiative-card">
+          <span class="initiative-icon">🏺</span>
+          <h3>Artifact Preservation Grants</h3>
+          <p>Annual grants awarded to smaller institutions and private collectors lacking the resources to properly conserve ancient astronomical instruments and mythological artifacts. We believe heritage belongs to the world, not the highest bidder.</p>
+        </div>
+
+        <div class="initiative-card">
+          <span class="initiative-icon">🌍</span>
+          <h3>Global Antiquities Network</h3>
+          <p>The museum co-funds an international network of curators and archaeologists working to document, digitise, and repatriate artefacts displaced by conflict or colonial acquisition. Over 1,400 objects have been catalogued to date.</p>
+        </div>
+
+        <div class="initiative-card">
+          <span class="initiative-icon">👩‍🔬</span>
+          <h3>Women in Astronomy Fellowship</h3>
+          <p>A two-year residential fellowship for early-career women in planetary science, hosted in partnership with the University of South Florida. Fellows gain access to research facilities, mentorship networks, and public communication training.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DONATE CTA -->
+  <div class="donate-band">
+    <h2>Support the Mission</h2>
+    <p>Every donation, large or small, extends the reach of the museum's work into classrooms, communities, and conservation efforts across the globe.</p>
+    <a href="" class="btn-donate">Make a Donation</a>
+  </div>
+
+  <!-- PARTNERS -->
+  <section class="section" style="background: var(--dark-mid); border-top: 1px solid rgba(201,168,76,0.08);">
+    <div class="container two-col">
+      <div class="col-label">
+        <span class="section-tag">Partners</span>
+      </div>
+      <div class="col-content">
+        <h2>Our Philanthropic Partners</h2>
+        <p>The museum's community programmes are made possible through the generosity of institutional partners, individual donors, and public grant bodies. We are grateful to the following organisations for their ongoing support: the Florida Humanities Council, the Smithsonian Institution Outreach Division, the Tampa Bay Community Foundation, the USF College of Arts and Sciences, and the Harold &amp; Mildred Lassiter Family Trust.</p>
+        <p>If your organisation is interested in partnering with the Kronos Museum on an educational or conservation initiative, we welcome enquiries through our development office.</p>
+        <blockquote>
+          "To invest in the study of time is to invest in the understanding of everything that has ever existed."
+          <cite>— Museum Development Director</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

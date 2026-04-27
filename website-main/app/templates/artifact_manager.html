@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artifact Manager — Staff Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="dashboard-page">
+
+  {% include 'header.html' %}
+
+  <div class="dashboard-wrap">
+
+    <!-- SIDEBAR TABS -->
+    <aside class="dash-sidebar">
+      <p class="dash-sidebar-label">Staff Dashboard</p>
+      <nav class="dash-tabs">
+        <a href="{{ url_for('staff.artifact_manager') }}" class="dash-tab active">
+          <span class="dash-tab-icon">🏺</span> Artifact Manager
+        </a>
+        <a href="{{ url_for('staff.image_upload') }}" class="dash-tab">
+          <span class="dash-tab-icon">🖼️</span> Media Library
+        </a>
+        <a href="{{ url_for('staff.note_viewer') }}" class="dash-tab">
+          <span class="dash-tab-icon">📋</span> Note Viewer
+        </a>
+        {% if session['role'] == 'tester' %}
+        <a href="{{ url_for('staff.image_upload_via_url') }}" class="dash-tab">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+        </a>
+        {% else %}
+        <span class="dash-tab dash-tab-disabled">
+          <span class="dash-tab-icon">🔗</span> Upload via URL
+          <span class="dash-tab-pill">Soon</span>
+        </span>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash-main">
+
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title">Artifact Manager</h1>
+          <p class="dash-subtitle">View, add, and remove artifacts from the collection.</p>
+        </div>
+      </div>
+
+      <!-- ARTIFACT TABLE -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Collection</span>
+          <span class="dash-count">{{ artifacts | length }} artifact{{ 's' if artifacts | length != 1 else '' }}</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th style="width:50px;">ID</th>
+                <th style="width:80px;">Image</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Image Path</th>
+                <th style="width:60px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+
+              <!-- ── Existing artifact rows ── -->
+              {% for artifact in artifacts %}
+              <tr class="artifact-row">
+                <td class="td-id">{{ artifact.id }}</td>
+                <td>
+                  <div class="thumb-wrap">
+                    <span class="thumb-fallback">♄</span>
+                    <img
+                      src="{{ url_for('static', filename=artifact.image_path) }}"
+                      alt="{{ artifact.name }}"
+                      loading="lazy"
+                      onerror="this.style.display='none'"
+                    />
+                  </div>
+                </td>
+                <td class="td-name">{{ artifact.name }}</td>
+                <td class="td-desc">{{ artifact.description }}</td>
+                <td class="td-path"><code>{{ artifact.image_path }}</code></td>
+                <td>
+                  <form method="POST" action="{{ url_for('staff.delete_artifact', artifact_id=artifact.id) }}" onsubmit="return confirm('Delete « {{ artifact.name }} »?');">
+                    <button type="submit" class="btn-trash" title="Delete artifact">🗑</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+
+              <!-- ── New artifact input row ── -->
+              <tr class="new-row" id="new-artifact-row">
+                <form method="POST" action="{{ url_for('staff.add_artifact') }}">
+                  <td class="td-id">—</td>
+                  <td>
+                    <div class="thumb-wrap thumb-new">
+                      <span class="thumb-fallback">+</span>
+                    </div>
+                  </td>
+                  <td>
+                    <input class="td-input" type="text" name="name" placeholder="Artifact name" required />
+                  </td>
+                  <td>
+                    <input class="td-input" type="text" name="description" placeholder="Short description" required />
+                  </td>
+                  <td>
+                    <input class="td-input" type="text" name="image_path" placeholder="images/artifacts/file.jpg" required />
+                  </td>
+                  <td>
+                    <button type="submit" class="btn-add" title="Add artifact">＋</button>
+                  </td>
+                </form>
+              </tr>
+
+            </tbody>
+          </table>
+        </div><!-- /table-wrap -->
+      </div><!-- /dash-card -->
+
+    </main>
+  </div><!-- /dashboard-wrap -->
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+
+            <li>
+                <h2>{{ artifact.name | safe }}</h2>
+                <p><strong>ID:</strong> {{ artifact.id }}</p>
+                <p>{{ artifact.description | safe }}</p>
+                <img src="{{ artifact.image_path }}" alt="{{ artifact.name }}" width="200">
+            </li>
+        

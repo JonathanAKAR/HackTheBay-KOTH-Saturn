@@ -1,0 +1,25 @@
+[Unit]
+Description=Interal Stats App
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+
+# Set working directory
+WorkingDirectory=/opt/internal-stats-app
+
+# Environment variables
+Environment="PATH=/opt/internal-stats-app/venv:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+Environment="FLASK_APP=app.py"
+Environment="FLASK_ENV=testing"
+
+# Start service
+ExecStart=/opt/internal-stats-app/venv/bin/flask run --host=127.0.0.1 --port=6767
+
+# Restart behavior
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
